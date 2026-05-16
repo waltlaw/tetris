@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Tetris</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: #0a0a0a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Courier New', monospace;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#game-container {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  max-width: 100vw;
+  max-height: 100vh;
+  padding: 8px;
+}
+#board {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(20, 1fr);
+  gap: 1px;
+  background: #1a1a1a;
+  border: 2px solid #333;
+  padding: 2px;
+  border-radius: 2px;
+  /* Size dynamically in JS */
+  aspect-ratio: 10 / 20;
+}
+.cell {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  background: #111;
+  border-radius: 3px;
+  transition: background 0.05s;
+}
+.cell.filled { border: 1px solid rgba(255,255,255,0.15); }
+.cell.ghost { opacity: 0.3; border: 1px dashed rgba(255,255,255,0.2); }
+#sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #eee;
+  min-width: 110px;
+  flex-shrink: 0;
+}
+#next-piece {
+  display: grid;
+  gap: 1px;
+  background: #1a1a1a;
+  border: 2px solid #333;
+  padding: 3px;
+  border-radius: 2px;
+}
+#next-piece .cell { aspect-ratio: 1 / 1; }
+h2 { font-size: 12px; color: #888; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+#score { font-size: 24px; font-weight: bold; color: #fff; }
+#level, #lines { font-size: 16px; color: #ccc; }
+#controls {
+  color: #666;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.key { color: #0ff; }
+#mobile-controls {
+  display: none;
+  color: #888;
+  font-size: 10px;
+  text-align: center;
+  margin-top: 4px;
+}
+#game-over {
+  display: none;
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0,0,0,0.94);
+  border: 2px solid #f44;
+  padding: 28px 36px;
+  text-align: center;
+  border-radius: 8px;
+  z-index: 10;
+  max-width: 90vw;
+}
+#game-over h1 { color: #f44; font-size: 28px; margin-bottom: 8px; }
+#game-over p { color: #ccc; margin-bottom: 16px; }
+#game-over button {
+  background: #f44;
+  color: #000;
+  border: none;
+  padding: 12px 28px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+#game-over button:hover { background: #f66; }
+
+/* Responsive: on narrow screens, stack vertically and shrink board */
+@media (max-width: 500px) {
+  #game-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 4px;
+    height: 100vh;
+    justify-content: center;
+  }
+  #sidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    font-size: 12px;
+  }
+  #sidebar > div { text-align: center; }
+  #next-piece { margin: 0 auto; }
+  #controls { display: none; }
+  #mobile-controls { display: block; }
+  #score { font-size: 20px; }
+  #level, #lines { font-size: 14px; }
+  h2 { font-size: 10px; margin-bottom: 2px; }
+}
+</style>
+</head>
+<body>
+<div id="game-container">
+  <div id="board"></div>
+  <div id="sidebar">
+    <div>
+      <h2>Next</h2>
+      <div id="next-piece"></div>
+    </div>
+    <div>
+      <h2>Score</h2>
+      <div id="score">0</div>
+    </div>
+    <div>
+      <h2>Level</h2>
+      <div id="level">1</div>
+    </div>
+    <div>
+      <h2>Lines</h2>
+      <div id="lines">0</div>
+    </div>
+    <div id="controls">
+      <span class="key">← →</span> Move<br>
+      <span class="key">↑</span> Rotate<br>
+      <span class="key">↓</span> Soft drop<br>
+      <span class="key">Space</span> Hard drop<br>
+      <span class="key">P</span> Pause<br>
+      <span class="key">R</span> Restart
+    </div>
+    <div id="mobile-controls">
+      <span class="key">Tap board</span> Rotate<br>
+      <span class="key">Swipe ← →</span> Move<br>
+      <span class="key">Swipe ↓</span> Hard drop
+    </div>
+  </div>
+</div>
+<div id="game-over">
+  <h1>GAME OVER</h1>
+  <p>Final Score: <span id="final-score">0</span></p>
+  <button onclick="restart()">Play Again</button>
+</div>
+<script src="/game.js"></script>
+</body>
+</html>
